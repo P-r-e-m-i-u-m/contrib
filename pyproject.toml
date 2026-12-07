@@ -15,6 +15,11 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
+[project.urls]
+Homepage = "https://p-r-e-m-i-u-m.github.io/contrib/"
+Repository = "https://github.com/P-r-e-m-i-u-m/contrib"
+Issues = "https://github.com/P-r-e-m-i-u-m/contrib/issues"
+
 [project.scripts]
 contrib = "contrib.cli:main"
 

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>contrib - open-source work that actually merges</title>
+  <meta name="description" content="contrib ranks open-source issues by how likely they are to merge, checks whether someone already claimed them, tracks your PRs, and builds a portfolio from your merged work.">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='monospace' fill='%233fb950'>$_</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="brand" href="#">contrib<span class="brand-cursor" aria-hidden="true">_</span></a>
+    <nav aria-label="Main">
+      <a href="#how">how it works</a>
+      <a href="#score">score</a>
+      <a href="#next">roadmap</a>
+      <a class="nav-gh" href="https://github.com/P-r-e-m-i-u-m/contrib">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <p class="kicker"><span class="dot" aria-hidden="true"></span> v0.1.0 · early, honest, runs today</p>
+      <h1>Your next PR<br>should be one<br>that <em>merges</em>.</h1>
+      <p class="lede">
+        contrib finds open-source issues worth your evening, checks whether someone already
+        called dibs, and keeps your PR queue and portfolio in one place. It talks to GitHub
+        through the <code>gh</code> CLI you are already logged into.
+      </p>
+
+      <div class="install">
+        <code>pip install git+https://github.com/P-r-e-m-i-u-m/contrib</code>
+        <button type="button" data-copy>copy</button>
+      </div>
+
+      <div class="hero-actions">
+        <a class="button" href="https://github.com/P-r-e-m-i-u-m/contrib">Read the source</a>
+        <a class="quiet" href="#how">See what it does <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="terminal" data-reveal>
+        <div class="terminal-bar" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span class="terminal-title">contrib scan --limit 10</span>
+        </div>
+        <pre><code><span class="c-prompt">$</span> contrib scan --limit 10
+<span class="c-dim">label:"good first issue" | open, unassigned</span>
+
+<span class="c-num">1.</span> score <span class="c-good">83</span>  permitzip/mutinybim <span class="c-dim">#548</span>
+    A simple outline is reported as crossing itself when two nearly
+    collinear edges end a hair apart
+    <span class="c-dim">pushed this week · no comments yet · active right now</span>
+
+<span class="c-num">2.</span> score <span class="c-good">75</span>  getpontix/pontix <span class="c-dim">#19</span>
+    docs: explain that PR titles drive versions and changelogs
+    <span class="c-dim">pushed this week · no comments yet · active right now</span>
+
+<span class="c-num">3.</span> score <span class="c-good">71</span>  gaurjin/omna-plugin <span class="c-dim">#21</span>
+    Test: `omna report --export` contains counts only
+    <span class="c-dim">pushed this week · 2 comments · active right now</span></code></pre>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="Facts about contrib">
+      <div><strong>6</strong><span>signals behind every score</span></div>
+      <div><strong>0</strong><span>tokens stored anywhere</span></div>
+      <div><strong>1</strong><span>requirement: the gh CLI</span></div>
+      <div><strong>26</strong><span>tests, and CI on Windows + Linux</span></div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="section-head" data-reveal>
+        <h2>Four commands, one loop.</h2>
+        <p>Find it. Check it. Ship it. Show it.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Commands">
+        <button role="tab" id="tab-scan" aria-controls="panel-scan" aria-selected="true" data-tab="scan"><span class="t-num">01</span> scan</button>
+        <button role="tab" id="tab-claim" aria-controls="panel-claim" aria-selected="false" tabindex="-1" data-tab="claim"><span class="t-num">02</span> claim</button>
+        <button role="tab" id="tab-track" aria-controls="panel-track" aria-selected="false" tabindex="-1" data-tab="track"><span class="t-num">03</span> track</button>
+        <button role="tab" id="tab-portfolio" aria-controls="panel-portfolio" aria-selected="false" tabindex="-1" data-tab="portfolio"><span class="t-num">04</span> portfolio</button>
+      </div>
+
+      <div class="tab-panels">
+        <article class="tab-panel" role="tabpanel" id="panel-scan" aria-labelledby="tab-scan" data-panel="scan">
+          <h3>Find issues that want you back.</h3>
+          <p>
+            Search open, unassigned issues, then rank them by maintainer activity,
+            competition, repo traction and bounty labels. Filter by language or stars.
+            Repos that have been quiet for a year sink to the bottom on their own.
+          </p>
+          <pre class="snippet"><code><span class="c-prompt">$</span> contrib scan --language rust --min-stars 100
+<span class="c-prompt">$</span> contrib scan --bounty --limit 50
+<span class="c-prompt">$</span> contrib scan --watch   <span class="c-dim"># keep the good ones</span></code></pre>
+        </article>
+
+        <article class="tab-panel" role="tabpanel" id="panel-claim" aria-labelledby="tab-claim" data-panel="claim" hidden>
+          <h3>Check for dibs before you invest.</h3>
+          <p>
+            Assignees, linked pull requests and "I'll take this" comments, including
+            how old they are. A 90-day-old claim gets ignored - people abandon things.
+            A PR opened yesterday does not.
+          </p>
+          <pre class="snippet"><code><span class="c-prompt">$</span> contrib claim permitzip/mutinybim#548
+<span class="c-dim">permitzip/mutinybim#548 - A simple outline is reported as crossing itself...</span>
+
+<span class="c-warn">RISKY</span>: Someone may already be on it. Read the comments before you invest.
+  <span class="c-dim">- linked PR #522 (closed)</span></code></pre>
+        </article>
+
+        <article class="tab-panel" role="tabpanel" id="panel-track" aria-labelledby="tab-track" data-panel="track" hidden>
+          <h3>Your PR queue, one screen.</h3>
+          <p>
+            Every open PR you have, across every repo, with CI and review state.
+            No more twelve tabs to find out which one is red.
+          </p>
+          <pre class="snippet"><code><span class="c-prompt">$</span> contrib track
+<span class="c-bad">#24090</span> paperclipai/paperclip  ci:<span class="c-bad">fail</span>  review:pending
+    fix(search): match non-ASCII issue titles in C-locale databases
+<span class="c-good">#58592</span> stablyai/orca        ci:<span class="c-good">pass</span>  review:pending
+    fix(bots): fence first-run rules so the user prompt stays separate
+<span class="c-warn">#9743</span>  nexu-io/open-design ci:<span class="c-good">pass</span>  review:<span class="c-warn">changes requested</span>
+    fix(models): use provider labels and advertised output limits</code></pre>
+        </article>
+
+        <article class="tab-panel" role="tabpanel" id="panel-portfolio" aria-labelledby="tab-portfolio" data-panel="portfolio" hidden>
+          <h3>Proof of work, generated.</h3>
+          <p>
+            Point it at your account and get a markdown or HTML page of merged PRs,
+            grouped by project. Handy when an internship form asks "anything else?".
+          </p>
+          <pre class="snippet"><code><span class="c-prompt">$</span> contrib portfolio --html --out portfolio.html
+<span class="c-dim">wrote portfolio.html</span>
+
+<span class="c-prompt">$</span> contrib portfolio --out portfolio.md
+<span class="c-dim">wrote portfolio.md</span></code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="score" class="section">
+      <div class="section-head" data-reveal>
+        <h2>The score is arithmetic, not a model.</h2>
+        <p>
+          Six signals, weighted, and every result prints its top three.
+          You can disagree with the number - the reasons are right there.
+        </p>
+      </div>
+
+      <div class="score-table" data-reveal>
+        <div class="score-row score-head">
+          <span>signal</span><span>weight</span><span>what it reads</span>
+        </div>
+        <div class="score-row">
+          <span><code>maintainer_activity</code></span>
+          <span class="weight"><span class="bar"><i style="--w:30%"></i></span>30%</span>
+          <span>last push to the repo</span>
+        </div>
+        <div class="score-row">
+          <span><code>competition</code></span>
+          <span class="weight"><span class="bar"><i style="--w:25%"></i></span>25%</span>
+          <span>comment count, assignees</span>
+        </div>
+        <div class="score-row">
+          <span><code>repo_traction</code></span>
+          <span class="weight"><span class="bar"><i style="--w:15%"></i></span>15%</span>
+          <span>stars, log scale</span>
+        </div>
+        <div class="score-row">
+          <span><code>issue_freshness</code></span>
+          <span class="weight"><span class="bar"><i style="--w:10%"></i></span>10%</span>
+          <span>last update on the issue</span>
+        </div>
+        <div class="score-row">
+          <span><code>bounty</code></span>
+          <span class="weight"><span class="bar"><i style="--w:10%"></i></span>10%</span>
+          <span>labels like bounty, reward, $</span>
+        </div>
+        <div class="score-row">
+          <span><code>unassigned</code></span>
+          <span class="weight"><span class="bar"><i style="--w:10%"></i></span>10%</span>
+          <span>nobody claimed it yet</span>
+        </div>
+      </div>
+      <p class="note" data-reveal>No embeddings. No LLM. No "AI score". A weighted sum you can read in the source.</p>
+    </section>
+
+    <section class="section split" id="claim-more">
+      <div class="split-copy" data-reveal>
+        <h2>Before you write a line, check for dibs.</h2>
+        <p>
+          The worst outcome is not a closed PR. It is a wasted weekend.
+          <code>claim</code> reads the issue, its comments and its timeline, then gives
+          you one of four verdicts: <code>safe</code>, <code>risky</code>,
+          <code>taken</code>, <code>closed</code>.
+        </p>
+        <p class="note">Exit code 0 when it is safe, 2 when it is not - so it also works in scripts.</p>
+      </div>
+      <div class="terminal" data-reveal>
+        <div class="terminal-bar" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span class="terminal-title">contrib claim</span>
+        </div>
+        <pre><code><span class="c-prompt">$</span> contrib claim https://github.com/permitzip/mutinybim/issues/548
+<span class="c-dim">permitzip/mutinybim#548 - A simple outline is reported as crossing itself
+when two nearly collinear edges end a hair apart</span>
+
+<span class="c-warn">RISKY</span>: Someone may already be on it. Read the comments before you invest.
+  <span class="c-dim">- linked PR #522 (closed)</span></code></pre>
+      </div>
+    </section>
+
+    <section class="section split" id="portfolio-more">
+      <div class="split-copy" data-reveal>
+        <h2>Merged PRs, already formatted.</h2>
+        <p>
+          The portfolio command pulls your merged PRs and renders them as markdown
+          or a standalone HTML page. Dark by default, because of course.
+        </p>
+        <p class="note">No template engine. It writes one file you can host anywhere.</p>
+      </div>
+      <div class="portfolio-card" data-reveal>
+        <p class="pc-title">Open source work</p>
+        <p class="pc-sub">38 merged pull requests across 12 projects</p>
+        <p class="pc-repo">rust-lang/rust <span>14</span></p>
+        <ul>
+          <li><span>#129301 Fix ICE in borrowck for async closures</span><time>2026-11-28</time></li>
+          <li><span>#128844 Mention the unstable feature in the error</span><time>2026-11-04</time></li>
+        </ul>
+        <p class="pc-repo">tokio-rs/tokio <span>9</span></p>
+        <ul>
+          <li><span>#7012 Document cancellation safety on select!</span><time>2026-10-19</time></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="next" class="section">
+      <div class="section-head" data-reveal>
+        <h2>What's next.</h2>
+        <p>No dates. It ships when it's good.</p>
+      </div>
+      <ul class="roadmap" data-reveal>
+        <li><span class="rm-state now">now</span> watch-list diffs - tell me when someone claims an issue after I saved it</li>
+        <li><span class="rm-state next">next</span> a web dashboard over your PR history</li>
+        <li><span class="rm-state next">next</span> portfolio themes that do not look like every other dev page</li>
+        <li><span class="rm-state later">later</span> team tier - post issues where contributors already look</li>
+      </ul>
+    </section>
+
+    <section class="cta" data-reveal>
+      <h2>Try it on one issue tonight.</h2>
+      <p>If it saves you one wasted evening, it did its job. Free while it's early.</p>
+      <div class="install">
+        <code>pip install git+https://github.com/P-r-e-m-i-u-m/contrib</code>
+        <button type="button" data-copy>copy</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-left">
+      <span class="brand-small">contrib<span aria-hidden="true">_</span></span>
+      <span class="foot-meta">MIT · v0.1.0</span>
+    </div>
+    <p class="foot-note">No tracking, no cookies, no newsletter popup. Just a repo.</p>
+    <div class="foot-links">
+      <a href="https://github.com/P-r-e-m-i-u-m/contrib">GitHub</a>
+      <a href="https://github.com/P-r-e-m-i-u-m/contrib/issues">Issues</a>
+      <a href="https://github.com/P-r-e-m-i-u-m/contrib#readme">Docs</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
