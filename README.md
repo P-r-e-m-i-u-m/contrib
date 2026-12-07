@@ -9,8 +9,6 @@ since 2024, or that three people called dibs in the comments.
 contrib does the boring filtering. It talks to GitHub through the `gh` CLI you
 are already logged into - no tokens to paste, no OAuth app to register.
 
-![contrib landing page](docs/preview.jpeg)
-
 The landing page lives in `docs/` - open `docs/index.html` directly, or run
 `python -m http.server` and visit `/docs/`.
 
