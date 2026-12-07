@@ -1,0 +1,174 @@
+"""Command line entry point."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import __version__
+from .claim import assess_claim, fetch_claim_data, parse_issue_ref
+from .gh import GhError, current_user
+from .portfolio import render_html, render_markdown
+from .scanner import build_query, scan
+from .state import Store
+from .track import ci_state, merged_prs, open_prs
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="contrib",
+        description="Find open-source work worth doing and turn it into a portfolio.",
+    )
+    parser.add_argument("--version", action="version", version=f"contrib {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("scan", help="find issues ranked by merge likelihood")
+    p.add_argument("--label", default="good first issue")
+    p.add_argument("--bounty", action="store_true", help="look for paid issues")
+    p.add_argument("--language")
+    p.add_argument("--min-stars", type=int, default=0)
+    p.add_argument("--limit", type=int, default=30)
+    p.add_argument("--text", help="extra GitHub search terms")
+    p.add_argument("--top", type=int, default=10)
+    p.add_argument("--watch", action="store_true", help="save the shown issues to your watch list")
+
+    p = sub.add_parser("claim", help="check whether an issue is already claimed")
+    p.add_argument("issue", help="issue URL or owner/repo#123")
+    p.add_argument("--watch", action="store_true")
+
+    p = sub.add_parser("watch", help="see or edit the issues you track")
+    p.add_argument("action", choices=["list", "remove"], nargs="?", default="list")
+    p.add_argument("url", nargs="?")
+
+    p = sub.add_parser("track", help="your open PRs, CI and review state")
+    p.add_argument("--limit", type=int, default=30)
+
+    p = sub.add_parser("portfolio", help="build a page from your merged PRs")
+    p.add_argument("--html", action="store_true")
+    p.add_argument("--out")
+    p.add_argument("--title", default="Open source work")
+    return parser
+
+
+def cmd_scan(args: argparse.Namespace, store: Store) -> int:
+    print(f'{build_query(label=args.label, bounty=args.bounty, text=args.text) or "*"} | open, unassigned')
+    print()
+    results = scan(
+        store,
+        label=args.label,
+        bounty=args.bounty,
+        text=args.text,
+        language=args.language,
+        min_stars=args.min_stars,
+        limit=args.limit,
+    )
+    if not results:
+        print("nothing matched. loosen the filters, or wait a minute if GitHub rate-limited you.")
+        return 0
+
+    shown = results[: args.top]
+    print(f"{len(results)} issues matched, top {len(shown)} by merge likelihood:\n")
+    for rank, item in enumerate(shown, 1):
+        print(f"{rank:>2}. score {item.score:>3}  {item.repo} #{item.number}")
+        print(f"    {item.title}")
+        why = " · ".join(signal.detail for signal in item.top_signals(3))
+        print(f"    {why}")
+        print(f"    {item.url}")
+        if args.watch:
+            store.watch(item.url, item.repo, item.number, item.title, item.score)
+    if args.watch:
+        print(f"\nsaved {len(shown)} to your watch list")
+    return 0
+
+
+def cmd_claim(args: argparse.Namespace, store: Store) -> int:
+    repo, number = parse_issue_ref(args.issue)
+    issue, comments, timeline = fetch_claim_data(repo, number)
+    verdict = assess_claim(issue, comments, timeline, me=current_user())
+
+    print(f"{repo}#{number} - {issue.get('title', '')}")
+    print(f"{verdict.status.upper()}: {verdict.headline()}")
+    for reason in verdict.reasons:
+        print(f"  - {reason}")
+
+    if args.watch:
+        store.watch(
+            issue.get("html_url") or args.issue,
+            repo,
+            number,
+            issue.get("title", ""),
+        )
+        print("saved to watch list")
+    return 0 if verdict.safe else 2
+
+
+def cmd_watch(args: argparse.Namespace, store: Store) -> int:
+    if args.action == "remove":
+        if not args.url:
+            print("usage: contrib watch remove <url>", file=sys.stderr)
+            return 1
+        return 0 if store.unwatch(args.url) else 1
+
+    rows = store.watched()
+    if not rows:
+        print("nothing watched yet. try: contrib scan --watch")
+        return 0
+    for row in rows:
+        print(f"[{row['status']}] {row['repo']}#{row['number']}  {row['title']}")
+        print(f"    {row['url']}")
+    return 0
+
+
+def cmd_track(args: argparse.Namespace) -> int:
+    prs = open_prs(args.limit)
+    if not prs:
+        print("no open PRs. go find something with: contrib scan")
+        return 0
+    for pr in prs:
+        repo = (pr.get("repository") or {}).get("nameWithOwner", "?")
+        review = pr.get("reviewDecision") or "pending"
+        draft = " [draft]" if pr.get("isDraft") else ""
+        print(f"#{pr['number']} {repo}{draft}  ci:{ci_state(pr.get('statusCheckRollup'))}  review:{review}")
+        print(f"    {pr['title']}")
+        print(f"    {pr['url']}")
+    return 0
+
+
+def cmd_portfolio(args: argparse.Namespace) -> int:
+    prs = merged_prs()
+    if not prs:
+        print("no merged PRs found for this account yet.")
+        return 0
+    content = render_html(prs, args.title) if args.html else render_markdown(prs)
+    if args.out:
+        Path(args.out).write_text(content, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(content, end="")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    store = Store()
+    try:
+        if args.command == "scan":
+            return cmd_scan(args, store)
+        if args.command == "claim":
+            return cmd_claim(args, store)
+        if args.command == "watch":
+            return cmd_watch(args, store)
+        if args.command == "track":
+            return cmd_track(args)
+        if args.command == "portfolio":
+            return cmd_portfolio(args)
+        return 1
+    except GhError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        store.close()
