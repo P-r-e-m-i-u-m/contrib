@@ -29,3 +29,12 @@ def test_repo_meta_cache(tmp_path):
     assert meta["stars"] == 42
     assert meta["language"] == "Rust"
     store.close()
+
+
+def test_set_status(tmp_path):
+    store = Store(tmp_path / "db.sqlite")
+    store.watch("u", "a/b", 1, "one")
+    assert store.watched()[0]["status"] == "watching"
+    store.set_status("u", "risky")
+    assert store.watched()[0]["status"] == "risky"
+    store.close()

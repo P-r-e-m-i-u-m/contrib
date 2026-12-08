@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
-from .gh import api
+from .gh import api, run_gh
 from .models import ScoredIssue
 from .scoring import score_issue
 from .state import Store
@@ -73,6 +74,64 @@ def repo_meta(store: Store, repo: str) -> dict:
     return meta
 
 
+def repo_aliases(repos: list[str]) -> tuple[str, dict[str, str]]:
+    """Build one GraphQL query fetching several repos at once."""
+    aliases: dict[str, str] = {}
+    parts = []
+    for index, repo in enumerate(repos):
+        owner, _, name = repo.partition("/")
+        alias = f"r{index}"
+        aliases[alias] = repo
+        parts.append(
+            f'{alias}: repository(owner: "{owner}", name: "{name}") '
+            "{ stargazers { totalCount } primaryLanguage { name } pushedAt }"
+        )
+    return "query { " + " ".join(parts) + " }", aliases
+
+
+def fetch_repo_meta_batch(repos: list[str]) -> dict[str, dict]:
+    query, aliases = repo_aliases(repos)
+    out = run_gh("api", "graphql", "-f", f"query={query}")
+    data = (json.loads(out) or {}).get("data") or {}
+    metas: dict[str, dict] = {}
+    for alias, repo in aliases.items():
+        node = data.get(alias)
+        if not node:
+            continue
+        metas[repo] = {
+            "repo": repo,
+            "stars": int((node.get("stargazers") or {}).get("totalCount") or 0),
+            "language": (node.get("primaryLanguage") or {}).get("name"),
+            "pushed_at": node.get("pushedAt"),
+        }
+    return metas
+
+
+def repo_meta_many(store: Store, repos: list[str], batch: int = 20) -> dict[str, dict]:
+    """Cached metadata for many repos, missing ones fetched in GraphQL batches."""
+    metas: dict[str, dict] = {}
+    missing: list[str] = []
+    for repo in repos:
+        cached = store.get_repo_meta(repo)
+        if cached:
+            metas[repo] = cached
+        else:
+            missing.append(repo)
+
+    for start in range(0, len(missing), batch):
+        chunk = missing[start : start + batch]
+        fetched = fetch_repo_meta_batch(chunk)
+        for repo in chunk:
+            meta = fetched.get(repo)
+            if meta is None:
+                meta = repo_meta(store, repo)  # GraphQL missed it - fall back to REST
+                metas[repo] = meta
+                continue
+            store.put_repo_meta(repo, meta["stars"], meta["language"], meta["pushed_at"])
+            metas[repo] = meta
+    return metas
+
+
 def scan(
     store: Store,
     label: str | None = "good first issue",
@@ -86,15 +145,19 @@ def scan(
     now = now or datetime.now(timezone.utc)
     issues = search_issues(build_query(label=label, bounty=bounty, text=text), limit=limit)
 
-    metas: dict[str, dict] = {}
+    repos = []
+    for issue in issues:
+        repo = (issue.get("repository") or {}).get("nameWithOwner") or ""
+        if repo and repo not in repos:
+            repos.append(repo)
+    metas = repo_meta_many(store, repos)
+
     scored: list[ScoredIssue] = []
     for issue in issues:
         repo = (issue.get("repository") or {}).get("nameWithOwner") or ""
         if not repo:
             continue
-        if repo not in metas:
-            metas[repo] = repo_meta(store, repo)
-        meta = metas[repo]
+        meta = metas.get(repo) or repo_meta(store, repo)
         if language and (meta.get("language") or "").lower() != language.lower():
             continue
         if meta["stars"] < min_stars:

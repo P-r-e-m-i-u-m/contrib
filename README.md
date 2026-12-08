@@ -54,6 +54,7 @@ python -m contrib --help
 | `contrib track` | Your open PRs, CI and review state |
 | `contrib portfolio` | Markdown or HTML from your merged PRs |
 | `contrib watch` | The issues you follow, in local SQLite |
+| `contrib watch check` | Re-check saved issues and update their status |
 
 ## A normal evening
 
@@ -131,7 +132,8 @@ v0.1.0, early. The commands work, the interfaces will move.
 
 ## Roadmap
 
-- [ ] watch-list diffs: ping me when someone claims an issue after I saved it
+- [x] `watch check`: re-check saved issues and update their status
+- [ ] watch-list notifications: ping me when someone claims an issue after I saved it
 - [ ] web dashboard over your PR history
 - [ ] portfolio themes
 - [ ] team tier: post issues where contributors already look

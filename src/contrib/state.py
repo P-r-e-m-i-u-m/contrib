@@ -81,6 +81,10 @@ class Store:
         self.conn.commit()
         return cursor.rowcount > 0
 
+    def set_status(self, url: str, status: str) -> None:
+        self.conn.execute("UPDATE watched SET status = ? WHERE url = ?", (status, url))
+        self.conn.commit()
+
     def watched(self) -> list[dict]:
         rows = self.conn.execute("SELECT * FROM watched ORDER BY added_at DESC").fetchall()
         return [dict(row) for row in rows]

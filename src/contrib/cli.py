@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--watch", action="store_true")
 
     p = sub.add_parser("watch", help="see or edit the issues you track")
-    p.add_argument("action", choices=["list", "remove"], nargs="?", default="list")
+    p.add_argument("action", choices=["list", "remove", "check"], nargs="?", default="list")
     p.add_argument("url", nargs="?")
 
     p = sub.add_parser("track", help="your open PRs, CI and review state")
@@ -109,6 +109,20 @@ def cmd_watch(args: argparse.Namespace, store: Store) -> int:
             print("usage: contrib watch remove <url>", file=sys.stderr)
             return 1
         return 0 if store.unwatch(args.url) else 1
+
+    if args.action == "check":
+        rows = store.watched()
+        if not rows:
+            print("nothing watched yet. try: contrib scan --watch")
+            return 0
+        me = current_user()
+        for row in rows:
+            issue, comments, timeline = fetch_claim_data(row["repo"], row["number"])
+            verdict = assess_claim(issue, comments, timeline, me=me)
+            store.set_status(row["url"], verdict.status)
+            mark = "!" if verdict.status in {"risky", "taken"} else "+"
+            print(f"{mark} {row['repo']}#{row['number']}  {verdict.status:<6}  {'; '.join(verdict.reasons)}")
+        return 0
 
     rows = store.watched()
     if not rows:
