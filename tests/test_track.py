@@ -27,7 +27,8 @@ def test_cancelled_counts_as_failure():
 
 
 def test_running_check_is_pending():
-    assert ci_state([{"__typename": "CheckRun", "status": "IN_PROGRESS", "conclusion": ""}]) == "pending"
+    rollup = [{"__typename": "CheckRun", "status": "IN_PROGRESS", "conclusion": ""}]
+    assert ci_state(rollup) == "pending"
 
 
 def test_failure_beats_pending():

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="536" viewBox="0 0 880 536" font-family="SFMono-Regular, ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace">
+  <rect x="1" y="1" width="878" height="534" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="2"/>
+  <circle cx="26" cy="26" r="6" fill="#3d2a2a"/>
+  <circle cx="46" cy="26" r="6" fill="#3d362a"/>
+  <circle cx="66" cy="26" r="6" fill="#24382b"/>
+  <text x="850" y="30" text-anchor="end" font-size="11" fill="#484f58">contrib scan</text>
+  <line x1="1" y1="46" x2="879" y2="46" stroke="#161b22" stroke-width="2"/>
+
+  <g font-size="14" fill="#c9d1d9" xml:space="preserve">
+    <text x="26" y="78"><tspan fill="#3fb950">$</tspan> contrib scan --language rust --min-stars 100</text>
+    <text x="26" y="104" fill="#6e7681">label:"good first issue" | open, unassigned</text>
+
+    <text x="26" y="140"><tspan fill="#8b949e"> 1.</tspan> score <tspan fill="#3fb950"> 83</tspan>  permitzip/mutinybim <tspan fill="#6e7681">#548</tspan></text>
+    <text x="26" y="162" fill="#c9d1d9">    A simple outline is reported as crossing itself</text>
+    <text x="26" y="184" fill="#6e7681">    pushed this week · no comments yet · active right now</text>
+    <text x="26" y="206" fill="#6e7681">    https://github.com/permitzip/mutinybim/issues/548</text>
+
+    <text x="26" y="240"><tspan fill="#8b949e"> 2.</tspan> score <tspan fill="#3fb950"> 75</tspan>  getpontix/pontix <tspan fill="#6e7681">#19</tspan></text>
+    <text x="26" y="262" fill="#c9d1d9">    docs: explain that PR titles drive versions and changelogs</text>
+    <text x="26" y="284" fill="#6e7681">    pushed this week · no comments yet · active right now</text>
+
+    <text x="26" y="318"><tspan fill="#8b949e"> 3.</tspan> score <tspan fill="#3fb950"> 71</tspan>  gaurjin/omna-plugin <tspan fill="#6e7681">#21</tspan></text>
+    <text x="26" y="340" fill="#c9d1d9">    Test: `omna report --export` contains counts only</text>
+    <text x="26" y="362" fill="#6e7681">    pushed this week · 2 comments · active right now</text>
+
+    <text x="26" y="398"><tspan fill="#3fb950">$</tspan> contrib claim permitzip/mutinybim#548</text>
+    <text x="26" y="424"><tspan fill="#d29922">RISKY</tspan>: Someone may already be on it. Read the comments first.</text>
+    <text x="26" y="446" fill="#6e7681">  - linked PR #522 (closed)</text>
+
+    <text x="26" y="482"><tspan fill="#3fb950">$</tspan> <tspan fill="#c9d1d9">_</tspan></text>
+  </g>
+</svg>

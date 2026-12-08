@@ -95,6 +95,9 @@ def test_closed_issue():
 
 
 def test_parse_issue_ref():
-    assert parse_issue_ref("https://github.com/rust-lang/rust/issues/123") == ("rust-lang/rust", 123)
+    assert parse_issue_ref("https://github.com/rust-lang/rust/issues/123") == (
+        "rust-lang/rust",
+        123,
+    )
     assert parse_issue_ref("rust-lang/rust#123") == ("rust-lang/rust", 123)
     assert parse_issue_ref("rust-lang/rust 123") == ("rust-lang/rust", 123)

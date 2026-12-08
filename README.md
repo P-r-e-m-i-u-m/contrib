@@ -9,7 +9,14 @@ merged into a portfolio page.
 It talks to GitHub through the `gh` CLI you are already logged into. No
 tokens, no config, no telemetry.
 
+[![CI](https://github.com/P-r-e-m-i-u-m/contrib/actions/workflows/ci.yml/badge.svg)](https://github.com/P-r-e-m-i-u-m/contrib/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/P-r-e-m-i-u-m/contrib)](https://github.com/P-r-e-m-i-u-m/contrib/releases)
+[![License: MIT](https://img.shields.io/github/license/P-r-e-m-i-u-m/contrib)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
+
 [Website](https://p-r-e-m-i-u-m.github.io/contrib/) · [Install](#install) · [Commands](#commands) · [MIT](LICENSE)
+
+![contrib scan and claim in the terminal](docs/demo.svg)
 
 ---
 

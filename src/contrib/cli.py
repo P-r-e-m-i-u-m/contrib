@@ -52,7 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def cmd_scan(args: argparse.Namespace, store: Store) -> int:
-    print(f'{build_query(label=args.label, bounty=args.bounty, text=args.text) or "*"} | open, unassigned')
+    query = build_query(label=args.label, bounty=args.bounty, text=args.text)
+    print(f'{query or "*"} | open, unassigned')
     print()
     results = scan(
         store,
@@ -121,7 +122,8 @@ def cmd_watch(args: argparse.Namespace, store: Store) -> int:
             verdict = assess_claim(issue, comments, timeline, me=me)
             store.set_status(row["url"], verdict.status)
             mark = "!" if verdict.status in {"risky", "taken"} else "+"
-            print(f"{mark} {row['repo']}#{row['number']}  {verdict.status:<6}  {'; '.join(verdict.reasons)}")
+            reasons = "; ".join(verdict.reasons)
+            print(f"{mark} {row['repo']}#{row['number']}  {verdict.status:<6}  {reasons}")
         return 0
 
     rows = store.watched()
@@ -143,7 +145,8 @@ def cmd_track(args: argparse.Namespace) -> int:
         repo = (pr.get("repository") or {}).get("nameWithOwner", "?")
         review = pr.get("reviewDecision") or "pending"
         draft = " [draft]" if pr.get("isDraft") else ""
-        print(f"#{pr['number']} {repo}{draft}  ci:{ci_state(pr.get('statusCheckRollup'))}  review:{review}")
+        ci = ci_state(pr.get("statusCheckRollup"))
+        print(f"#{pr['number']} {repo}{draft}  ci:{ci}  review:{review}")
         print(f"    {pr['title']}")
         print(f"    {pr['url']}")
     return 0

@@ -45,7 +45,8 @@ def render_html(prs: list[dict], title: str = "Open source work") -> str:
             for pr in items
         )
         sections.append(
-            f'  <section>\n    <h2>{html.escape(repo)} <span class="count">{len(items)}</span></h2>\n'
+            f'  <section>\n    <h2>{html.escape(repo)} '
+            f'<span class="count">{len(items)}</span></h2>\n'
             f"    <ul>\n{links}\n    </ul>\n  </section>"
         )
     body = "\n".join(sections)

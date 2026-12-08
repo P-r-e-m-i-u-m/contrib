@@ -58,7 +58,9 @@ class Store:
             return None
         return dict(row)
 
-    def put_repo_meta(self, repo: str, stars: int, language: str | None, pushed_at: str | None) -> None:
+    def put_repo_meta(
+        self, repo: str, stars: int, language: str | None, pushed_at: str | None
+    ) -> None:
         self.conn.execute(
             "INSERT OR REPLACE INTO repo_meta (repo, stars, language, pushed_at, fetched_at)"
             " VALUES (?, ?, ?, ?, ?)",

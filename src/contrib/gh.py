@@ -23,7 +23,8 @@ class GhError(RuntimeError):
 def ensure_gh() -> None:
     if shutil.which("gh") is None:
         raise GhError(
-            "GitHub CLI (gh) not found. Install it from https://cli.github.com, then run `gh auth login`."
+            "GitHub CLI (gh) not found. Install it from https://cli.github.com, "
+            "then run `gh auth login`."
         )
 
 

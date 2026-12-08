@@ -102,7 +102,9 @@ def label_names(issue: dict) -> list[str]:
     return [label.get("name", "") if isinstance(label, dict) else str(label) for label in labels]
 
 
-def score_issue(issue: dict, repo_meta: dict | None = None, now: datetime | None = None) -> ScoredIssue:
+def score_issue(
+    issue: dict, repo_meta: dict | None = None, now: datetime | None = None
+) -> ScoredIssue:
     """Score one issue. `issue` is gh search JSON, `repo_meta` is REST repo JSON."""
     now = now or datetime.now(timezone.utc)
     meta = repo_meta or {}

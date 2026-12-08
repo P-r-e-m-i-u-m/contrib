@@ -21,15 +21,19 @@ or on anyone's laptop.
 
 ## Every release
 
-1. Bump `version` in `pyproject.toml`.
-2. Commit, tag, push:
+1. Bump `version` in `pyproject.toml` and add a `CHANGELOG.md` entry.
+2. Commit and tag:
 
    ```bash
    git tag v0.1.1
    git push origin v0.1.1
    ```
 
-3. The `Publish` workflow builds the sdist and wheel and uploads them.
+3. Run the publish workflow from the Actions tab (or
+   `gh workflow run publish.yml`). It builds the sdist and wheel and uploads
+   them. The tag trigger is commented out in `publish.yml` until trusted
+   publishing is set up - re-enable it after the first manual publish if you
+   want tag pushes to publish automatically.
 
 ## Local dry run
 
