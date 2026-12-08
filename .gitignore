@@ -9,6 +9,7 @@ venv/
 .coverage
 htmlcov/
 .contrib/
+.check/
 portfolio.html
 portfolio.md
 .DS_Store
