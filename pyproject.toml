@@ -3,13 +3,24 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "contrib"
+name = "contrib-cli"
 version = "0.1.0"
 description = "Find open-source work worth doing, claim it safely, and turn merged PRs into a portfolio."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Syed Abdul Aman" }]
+keywords = ["open source", "github", "cli", "contributors", "bounties", "portfolio"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+]
 dependencies = []
 
 [project.optional-dependencies]
