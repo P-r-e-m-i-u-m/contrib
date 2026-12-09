@@ -1,10 +1,9 @@
 name: Publish
 
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
-  # Once PyPI trusted publishing is configured (docs/releasing.md), add:
-  # push:
-  #   tags: ["v*"]
 
 jobs:
   build:

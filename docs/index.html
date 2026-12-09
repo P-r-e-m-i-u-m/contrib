@@ -672,7 +672,7 @@ body.at-end .bar{opacity:0;transform:translateY(calc(20*var(--n)));pointer-event
 
       <div class="install-line">
         <span class="dollar">$</span>
-        <code id="installText">pip install git+https://github.com/P-r-e-m-i-u-m/contrib</code>
+        <code id="installText">pip install contrib-cli</code>
         <button type="button" data-copy-install>copy</button>
       </div>
 
@@ -947,7 +947,7 @@ body.at-end .bar{opacity:0;transform:translateY(calc(20*var(--n)));pointer-event
   }
 
   /* ------------------------------------------------------- copy install */
-  const INSTALL = "pip install git+https://github.com/P-r-e-m-i-u-m/contrib";
+  const INSTALL = "pip install contrib-cli";
   document.querySelectorAll("[data-copy-install]").forEach((button) => {
     button.addEventListener("click", async () => {
       const original = button.textContent.includes("COPY") ? "COPY INSTALL" : "copy";

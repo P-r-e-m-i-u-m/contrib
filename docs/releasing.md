@@ -29,11 +29,9 @@ or on anyone's laptop.
    git push origin v0.1.1
    ```
 
-3. Run the publish workflow from the Actions tab (or
-   `gh workflow run publish.yml`). It builds the sdist and wheel and uploads
-   them. The tag trigger is commented out in `publish.yml` until trusted
-   publishing is set up - re-enable it after the first manual publish if you
-   want tag pushes to publish automatically.
+3. Pushing the tag publishes automatically (`publish.yml` runs on `v*` tags
+   and can also be started by hand with `gh workflow run publish.yml`). It
+   builds the sdist and wheel and uploads them via trusted publishing.
 
 ## Local dry run
 

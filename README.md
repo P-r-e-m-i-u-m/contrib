@@ -42,6 +42,12 @@ every result prints its reasons.
 Python 3.10+ and a logged-in `gh`:
 
 ```bash
+pip install contrib-cli
+```
+
+Or straight from the repo:
+
+```bash
 pip install git+https://github.com/P-r-e-m-i-u-m/contrib
 ```
 
