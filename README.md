@@ -2,9 +2,15 @@
 
 **Your next PR should be one that merges.**
 
+![contrib scan and claim in the terminal](docs/demo.png)
+
 contrib finds open-source issues worth your evening, checks that nobody
 claimed them first, keeps your PR queue on one screen, and turns what you
 merged into a portfolio page.
+
+```bash
+pip install contrib-cli
+```
 
 It talks to GitHub through the `gh` CLI you are already logged into. No
 tokens, no config, no telemetry.
@@ -15,8 +21,6 @@ tokens, no config, no telemetry.
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
 
 [Website](https://p-r-e-m-i-u-m.github.io/contrib/) · [Install](#install) · [Commands](#commands) · [MIT](LICENSE)
-
-![contrib scan and claim in the terminal](docs/demo.svg)
 
 ---
 
@@ -34,7 +38,7 @@ contrib does the boring filtering:
 - **portfolio** builds a page from your merged PRs
 - **watch** keeps the issues you care about in a local list
 
-No model picks your issue. Six boring signals and a weighted sum do, and
+No model picks your issue. Eight boring signals and a weighted sum do, and
 every result prints its reasons.
 
 ## Install
@@ -96,7 +100,7 @@ wrote portfolio.html
 
 ## The score
 
-Six signals, weighted, and every result prints its top three:
+Eight signals, weighted, and every result prints its top three:
 
 | Signal | Weight | Reads |
 | --- | --- | --- |
@@ -143,7 +147,7 @@ You can - then you get to check every issue for assignees, linked PRs and stale 
 No. It talks to GitHub through `gh`. A GitLab port needs its own auth story.
 
 **Is it stable?**
-v0.1.0, early. The commands work, the interfaces will move.
+v0.1.2, early. The commands work, the interfaces will move.
 
 ## Roadmap
 

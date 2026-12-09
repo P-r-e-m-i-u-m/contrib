@@ -8,6 +8,20 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.2] - 2026-12-09
+
+Docs-only release so the PyPI page matches reality.
+
+### Changed
+
+- Install is `pip install contrib-cli`, at the top of the README.
+- "Six signals" became eight everywhere - the table already had eight.
+- FAQ version updated.
+
+### Added
+
+- Terminal demo image (PNG, since PyPI does not render SVG).
+
 ## [0.1.1] - 2026-12-09
 
 Community feedback on the scoring signals (thanks to the Reddit thread).
@@ -41,6 +55,7 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.2
 [0.1.1]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.1
 [0.1.0]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.0
