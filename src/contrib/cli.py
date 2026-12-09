@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .claim import assess_claim, fetch_claim_data, parse_issue_ref
+from .claim import assess_claim, fetch_claim_data, parse_issue_ref, repo_guidelines
 from .gh import GhError, current_user
 from .portfolio import render_html, render_markdown
 from .scanner import build_query, scan
@@ -92,6 +92,12 @@ def cmd_claim(args: argparse.Namespace, store: Store) -> int:
     print(f"{verdict.status.upper()}: {verdict.headline()}")
     for reason in verdict.reasons:
         print(f"  - {reason}")
+
+    rules = repo_guidelines(repo)
+    if rules:
+        print("repo rules:")
+        for rule in rules:
+            print(f"  - {rule}")
 
     if args.watch:
         store.watch(

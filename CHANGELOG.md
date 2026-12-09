@@ -8,6 +8,23 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.1] - 2026-12-09
+
+Community feedback on the scoring signals (thanks to the Reddit thread).
+
+### Changed
+
+- Scoring now includes `pr_merge_rate` (merged vs closed PRs on the repo) and
+  `ci_health` (default branch check status); weights rebalanced.
+- `claim` now prints repo rules it finds in `CONTRIBUTING.md` or the PR
+  template: issue-first policy, CLA, DCO/sign-off, tests required.
+
+### Added
+
+- Batched GraphQL metadata now also carries default-branch CI state and the
+  recent PR merge ratio (same single call).
+- `repo_meta` schema migrates itself for older databases.
+
 ## [0.1.0] - 2026-12-08
 
 First public release.
@@ -24,5 +41,6 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.1
 [0.1.0]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.0

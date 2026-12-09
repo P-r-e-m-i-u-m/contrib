@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from contrib.claim import assess_claim, parse_issue_ref
+from contrib.claim import assess_claim, detect_requirements, parse_issue_ref
 
 NOW = datetime(2026, 12, 7, tzinfo=timezone.utc)
 
@@ -101,3 +101,18 @@ def test_parse_issue_ref():
     )
     assert parse_issue_ref("rust-lang/rust#123") == ("rust-lang/rust", 123)
     assert parse_issue_ref("rust-lang/rust 123") == ("rust-lang/rust", 123)
+
+
+def test_detect_requirements_reads_contributing_and_pr_template():
+    rules = detect_requirements(
+        {
+            "CONTRIBUTING.md": "Please open an issue before sending a PR.",
+            ".github/pull_request_template.md": "By submitting you sign the CLA.",
+        }
+    )
+    assert any(rule.startswith("issue-first") for rule in rules)
+    assert any(rule.startswith("CLA") for rule in rules)
+
+
+def test_detect_requirements_empty():
+    assert detect_requirements({}) == []

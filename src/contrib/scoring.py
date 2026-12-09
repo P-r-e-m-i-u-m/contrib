@@ -14,12 +14,14 @@ from datetime import datetime, timezone
 from .models import ScoredIssue, Signal
 
 WEIGHTS = {
-    "maintainer_activity": 0.30,
-    "competition": 0.25,
-    "repo_traction": 0.15,
-    "issue_freshness": 0.10,
+    "maintainer_activity": 0.25,
+    "pr_merge_rate": 0.15,
+    "ci_health": 0.10,
+    "competition": 0.20,
+    "repo_traction": 0.10,
+    "issue_freshness": 0.05,
     "bounty": 0.10,
-    "unassigned": 0.10,
+    "unassigned": 0.05,
 }
 
 BOUNTY_HINTS = ("bounty", "reward", "cash", "paid", "sponsor", "💎")
@@ -97,6 +99,26 @@ def bounty_value(labels: list[str]) -> tuple[float, str]:
     return 0.0, "no bounty"
 
 
+def merge_rate_value(ratio: float | None) -> tuple[float, str]:
+    """How many recent PRs got merged vs closed without merging."""
+    if ratio is None:
+        return 0.5, "not enough recent PRs"
+    return ratio, f"{ratio:.0%} of recent PRs merged"
+
+
+def ci_health_value(state: str | None) -> tuple[float, str]:
+    if not state:
+        return 0.3, "no CI on main"
+    table = {
+        "SUCCESS": (1.0, "main is green"),
+        "EXPECTED": (0.5, "checks expected"),
+        "PENDING": (0.5, "checks running"),
+        "FAILURE": (0.1, "main is red"),
+        "ERROR": (0.1, "main check errored"),
+    }
+    return table.get(state.upper(), (0.3, f"CI state {state.lower()}"))
+
+
 def label_names(issue: dict) -> list[str]:
     labels = issue.get("labels") or []
     return [label.get("name", "") if isinstance(label, dict) else str(label) for label in labels]
@@ -118,6 +140,12 @@ def score_issue(
 
     value, detail = activity_value(meta.get("pushed_at"), now)
     signals.append(Signal("maintainer_activity", WEIGHTS["maintainer_activity"], value, detail))
+
+    value, detail = merge_rate_value(meta.get("merge_ratio"))
+    signals.append(Signal("pr_merge_rate", WEIGHTS["pr_merge_rate"], value, detail))
+
+    value, detail = ci_health_value(meta.get("ci_state"))
+    signals.append(Signal("ci_health", WEIGHTS["ci_health"], value, detail))
 
     value, detail = competition_value(comments)
     signals.append(Signal("competition", WEIGHTS["competition"], value, detail))

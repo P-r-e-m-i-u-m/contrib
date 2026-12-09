@@ -44,6 +44,10 @@ class Store:
             );
             """
         )
+        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(repo_meta)")}
+        for name, kind in (("ci_state", "TEXT"), ("merge_ratio", "REAL")):
+            if name not in columns:
+                self.conn.execute(f"ALTER TABLE repo_meta ADD COLUMN {name} {kind}")
         self.conn.commit()
 
     # -- repo metadata cache ---------------------------------------
@@ -59,12 +63,27 @@ class Store:
         return dict(row)
 
     def put_repo_meta(
-        self, repo: str, stars: int, language: str | None, pushed_at: str | None
+        self,
+        repo: str,
+        stars: int,
+        language: str | None,
+        pushed_at: str | None,
+        ci_state: str | None = None,
+        merge_ratio: float | None = None,
     ) -> None:
         self.conn.execute(
-            "INSERT OR REPLACE INTO repo_meta (repo, stars, language, pushed_at, fetched_at)"
-            " VALUES (?, ?, ?, ?, ?)",
-            (repo, stars, language, pushed_at, datetime.now(timezone.utc).isoformat()),
+            "INSERT OR REPLACE INTO repo_meta"
+            " (repo, stars, language, pushed_at, ci_state, merge_ratio, fetched_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                repo,
+                stars,
+                language,
+                pushed_at,
+                ci_state,
+                merge_ratio,
+                datetime.now(timezone.utc).isoformat(),
+            ),
         )
         self.conn.commit()
 

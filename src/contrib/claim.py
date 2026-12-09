@@ -7,11 +7,12 @@ ignored, because people abandon claims all the time.
 
 from __future__ import annotations
 
+import base64
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from .gh import api
+from .gh import GhError, api
 
 CLAIM_PATTERNS = (
     re.compile(r"\bi'?ll (take|do|work|handle|fix|grab)"),
@@ -23,6 +24,20 @@ CLAIM_PATTERNS = (
 )
 
 STALE_AFTER_DAYS = 45
+
+GUIDELINE_FILES = (
+    "CONTRIBUTING.md",
+    ".github/CONTRIBUTING.md",
+    ".github/pull_request_template.md",
+    "PULL_REQUEST_TEMPLATE.md",
+)
+
+GUIDELINE_PATTERNS = {
+    "issue-first policy": (r"open an issue", r"create an issue", r"file an issue", r"issue before"),
+    "CLA required": (r"\bCLA\b", r"contributor license agreement"),
+    "DCO / sign-off": (r"\bDCO\b", r"signed-off-by", r"sign-off"),
+    "tests required": (r"tests? (are |is )?required", r"add tests", r"include tests"),
+}
 
 ISSUE_URL = re.compile(r"github\.com/([^/\s]+/[^/\s]+)/issues/(\d+)")
 SHORT_REF = re.compile(r"([^/\s]+/[^/\s]+)[#\s](\d+)$")
@@ -116,3 +131,41 @@ def fetch_claim_data(repo: str, number: int) -> tuple[dict, list[dict], list[dic
     comments = api(f"repos/{repo}/issues/{number}/comments?per_page=100") or []
     timeline = api(f"repos/{repo}/issues/{number}/timeline?per_page=100") or []
     return issue, comments, timeline
+
+
+def detect_requirements(texts: dict[str, str]) -> list[str]:
+    """Grep contribution guidelines for rules that bounce good PRs."""
+    found: dict[str, str] = {}
+    for source, text in texts.items():
+        for kind, patterns in GUIDELINE_PATTERNS.items():
+            if kind in found:
+                continue
+            if any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns):
+                found[kind] = source
+    return [f"{kind} ({source})" for kind, source in found.items()]
+
+
+def _file_text(path: str) -> str:
+    try:
+        data = api(path)
+    except GhError:
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    content = data.get("content") or ""
+    if not content:
+        return ""
+    try:
+        return base64.b64decode(content).decode("utf-8", "replace")
+    except ValueError:
+        return ""
+
+
+def repo_guidelines(repo: str) -> list[str]:
+    """What this repo's own docs demand before a PR is even read."""
+    texts = {}
+    for name in GUIDELINE_FILES:
+        text = _file_text(f"repos/{repo}/contents/{name}")
+        if text:
+            texts[name] = text
+    return detect_requirements(texts)

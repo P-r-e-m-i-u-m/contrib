@@ -64,9 +64,23 @@ def test_signals_are_returned_for_every_weight():
     scored = score_issue(issue(), meta(), now=NOW)
     assert {signal.name for signal in scored.signals} == {
         "maintainer_activity",
+        "pr_merge_rate",
+        "ci_health",
         "competition",
         "repo_traction",
         "issue_freshness",
         "bounty",
         "unassigned",
     }
+
+
+def test_green_main_beats_red_main():
+    green = score_issue(issue(), meta(ci_state="SUCCESS"), now=NOW)
+    red = score_issue(issue(), meta(ci_state="FAILURE"), now=NOW)
+    assert green.score > red.score
+
+
+def test_merge_rate_changes_score():
+    good = score_issue(issue(), meta(merge_ratio=0.9), now=NOW)
+    bad = score_issue(issue(), meta(merge_ratio=0.1), now=NOW)
+    assert good.score > bad.score

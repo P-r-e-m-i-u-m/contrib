@@ -38,3 +38,27 @@ def test_set_status(tmp_path):
     store.set_status("u", "risky")
     assert store.watched()[0]["status"] == "risky"
     store.close()
+
+
+def test_migrates_old_repo_meta_schema(tmp_path):
+    import sqlite3
+    from datetime import datetime, timezone
+
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE repo_meta (repo TEXT PRIMARY KEY, stars INTEGER NOT NULL DEFAULT 0,"
+        " language TEXT, pushed_at TEXT, fetched_at TEXT NOT NULL)"
+    )
+    conn.execute(
+        "INSERT INTO repo_meta VALUES (?, ?, ?, ?, ?)",
+        ("a/b", 3, "Go", None, datetime.now(timezone.utc).isoformat()),
+    )
+    conn.commit()
+    conn.close()
+
+    store = Store(path)
+    meta = store.get_repo_meta("a/b")
+    assert meta["stars"] == 3
+    assert meta["ci_state"] is None
+    store.close()

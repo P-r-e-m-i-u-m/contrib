@@ -69,8 +69,13 @@ def repo_meta(store: Store, repo: str) -> dict:
         "stars": int(data.get("stargazers_count") or 0),
         "language": data.get("language"),
         "pushed_at": data.get("pushed_at"),
+        "ci_state": None,
+        "merge_ratio": None,
     }
-    store.put_repo_meta(repo, meta["stars"], meta["language"], meta["pushed_at"])
+    store.put_repo_meta(
+        repo, meta["stars"], meta["language"], meta["pushed_at"],
+        meta["ci_state"], meta["merge_ratio"],
+    )
     return meta
 
 
@@ -83,8 +88,10 @@ def repo_aliases(repos: list[str]) -> tuple[str, dict[str, str]]:
         alias = f"r{index}"
         aliases[alias] = repo
         parts.append(
-            f'{alias}: repository(owner: "{owner}", name: "{name}") '
-            "{ stargazers { totalCount } primaryLanguage { name } pushedAt }"
+            f'{alias}: repository(owner: "{owner}", name: "{name}") {{ '
+            "stargazers { totalCount } primaryLanguage { name } pushedAt "
+            "defaultBranchRef { target { ... on Commit { statusCheckRollup { state } } } } "
+            "pullRequests(last: 30, states: [MERGED, CLOSED]) { nodes { merged } } }"
         )
     return "query { " + " ".join(parts) + " }", aliases
 
@@ -98,11 +105,19 @@ def fetch_repo_meta_batch(repos: list[str]) -> dict[str, dict]:
         node = data.get(alias)
         if not node:
             continue
+        rollup = (
+            ((node.get("defaultBranchRef") or {}).get("target") or {}).get("statusCheckRollup")
+            or {}
+        ).get("state")
+        prs = (node.get("pullRequests") or {}).get("nodes") or []
+        merged = sum(1 for pr in prs if pr.get("merged"))
         metas[repo] = {
             "repo": repo,
             "stars": int((node.get("stargazers") or {}).get("totalCount") or 0),
             "language": (node.get("primaryLanguage") or {}).get("name"),
             "pushed_at": node.get("pushedAt"),
+            "ci_state": rollup,
+            "merge_ratio": (merged / len(prs)) if len(prs) >= 5 else None,
         }
     return metas
 
@@ -127,7 +142,14 @@ def repo_meta_many(store: Store, repos: list[str], batch: int = 20) -> dict[str,
                 meta = repo_meta(store, repo)  # GraphQL missed it - fall back to REST
                 metas[repo] = meta
                 continue
-            store.put_repo_meta(repo, meta["stars"], meta["language"], meta["pushed_at"])
+            store.put_repo_meta(
+                repo,
+                meta["stars"],
+                meta["language"],
+                meta["pushed_at"],
+                meta.get("ci_state"),
+                meta.get("merge_ratio"),
+            )
             metas[repo] = meta
     return metas
 
@@ -162,7 +184,12 @@ def scan(
             continue
         if meta["stars"] < min_stars:
             continue
-        score_meta = {"stargazers_count": meta["stars"], "pushed_at": meta["pushed_at"]}
+        score_meta = {
+            "stargazers_count": meta["stars"],
+            "pushed_at": meta["pushed_at"],
+            "ci_state": meta.get("ci_state"),
+            "merge_ratio": meta.get("merge_ratio"),
+        }
         scored.append(score_issue(issue, score_meta, now=now))
 
     scored.sort(key=lambda item: item.score, reverse=True)

@@ -39,6 +39,8 @@ def test_repo_aliases_builds_one_query():
     assert aliases == {"r0": "a/b", "r1": "c/d"}
     assert 'r0: repository(owner: "a", name: "b")' in query
     assert "stargazers { totalCount }" in query
+    assert "defaultBranchRef" in query
+    assert "pullRequests" in query
 
 
 def test_fetch_repo_meta_batch_parses_graphql(monkeypatch):
@@ -48,17 +50,25 @@ def test_fetch_repo_meta_batch_parses_graphql(monkeypatch):
                 "stargazers": {"totalCount": 12},
                 "primaryLanguage": {"name": "Rust"},
                 "pushedAt": "2026-01-01T00:00:00Z",
+                "defaultBranchRef": {"target": {"statusCheckRollup": {"state": "SUCCESS"}}},
+                "pullRequests": {
+                    "nodes": [
+                        {"merged": True},
+                        {"merged": True},
+                        {"merged": True},
+                        {"merged": True},
+                        {"merged": False},
+                    ]
+                },
             }
         }
     }
     monkeypatch.setattr(scanner, "run_gh", lambda *args: json.dumps(payload))
     metas = scanner.fetch_repo_meta_batch(["a/b"])
-    assert metas["a/b"] == {
-        "repo": "a/b",
-        "stars": 12,
-        "language": "Rust",
-        "pushed_at": "2026-01-01T00:00:00Z",
-    }
+    assert metas["a/b"]["stars"] == 12
+    assert metas["a/b"]["language"] == "Rust"
+    assert metas["a/b"]["ci_state"] == "SUCCESS"
+    assert metas["a/b"]["merge_ratio"] == 0.8
 
 
 def test_repo_meta_many_reads_cache_without_calling_github(tmp_path, monkeypatch):

@@ -676,40 +676,50 @@ body.at-end .bar{opacity:0;transform:translateY(calc(20*var(--n)));pointer-event
         <button type="button" data-copy-install>copy</button>
       </div>
 
-      <svg class="meter" viewBox="0 0 1080 170" role="img" aria-label="Six weighted signals add up to a merge-likelihood score">
+      <svg class="meter" viewBox="0 0 1080 170" role="img" aria-label="Eight weighted signals add up to a merge-likelihood score">
         <line class="track" x1="0" y1="120" x2="1080" y2="120"/>
         <g transform="translate(20,0)">
           <rect class="meter-bar" style="--d:.1s" x="0" y="20" width="46" height="100"/>
-          <text class="meter-value" x="23" y="12">30%</text>
+          <text class="meter-value" x="23" y="12">25%</text>
           <text class="meter-label" x="23" y="142">ACTIVITY</text>
         </g>
         <g transform="translate(140,0)">
-          <rect class="meter-bar" style="--d:.18s" x="0" y="37" width="46" height="83"/>
-          <text class="meter-value" x="23" y="29">25%</text>
-          <text class="meter-label" x="23" y="142">COMPETITION</text>
+          <rect class="meter-bar" style="--d:.16s" x="0" y="60" width="46" height="60"/>
+          <text class="meter-value" x="23" y="52">15%</text>
+          <text class="meter-label" x="23" y="142">MERGE RATE</text>
         </g>
         <g transform="translate(260,0)">
-          <rect class="meter-bar" style="--d:.26s" x="0" y="70" width="46" height="50"/>
-          <text class="meter-value" x="23" y="62">15%</text>
-          <text class="meter-label" x="23" y="142">TRACTION</text>
+          <rect class="meter-bar" style="--d:.22s" x="0" y="80" width="46" height="40"/>
+          <text class="meter-value" x="23" y="72">10%</text>
+          <text class="meter-label" x="23" y="142">CI HEALTH</text>
         </g>
         <g transform="translate(380,0)">
-          <rect class="meter-bar" style="--d:.34s" x="0" y="87" width="46" height="33"/>
-          <text class="meter-value" x="23" y="79">10%</text>
-          <text class="meter-label" x="23" y="142">FRESHNESS</text>
+          <rect class="meter-bar" style="--d:.28s" x="0" y="40" width="46" height="80"/>
+          <text class="meter-value" x="23" y="32">20%</text>
+          <text class="meter-label" x="23" y="142">COMPETITION</text>
         </g>
         <g transform="translate(500,0)">
-          <rect class="meter-bar" style="--d:.42s" x="0" y="87" width="46" height="33"/>
-          <text class="meter-value" x="23" y="79">10%</text>
-          <text class="meter-label" x="23" y="142">BOUNTY</text>
+          <rect class="meter-bar" style="--d:.34s" x="0" y="80" width="46" height="40"/>
+          <text class="meter-value" x="23" y="72">10%</text>
+          <text class="meter-label" x="23" y="142">TRACTION</text>
         </g>
         <g transform="translate(620,0)">
-          <rect class="meter-bar" style="--d:.5s" x="0" y="87" width="46" height="33"/>
-          <text class="meter-value" x="23" y="79">10%</text>
+          <rect class="meter-bar" style="--d:.4s" x="0" y="100" width="46" height="20"/>
+          <text class="meter-value" x="23" y="92">5%</text>
+          <text class="meter-label" x="23" y="142">FRESHNESS</text>
+        </g>
+        <g transform="translate(740,0)">
+          <rect class="meter-bar" style="--d:.46s" x="0" y="80" width="46" height="40"/>
+          <text class="meter-value" x="23" y="72">10%</text>
+          <text class="meter-label" x="23" y="142">BOUNTY</text>
+        </g>
+        <g transform="translate(860,0)">
+          <rect class="meter-bar" style="--d:.52s" x="0" y="100" width="46" height="20"/>
+          <text class="meter-value" x="23" y="92">5%</text>
           <text class="meter-label" x="23" y="142">UNASSIGNED</text>
         </g>
-        <text class="meter-score" x="920" y="104">83</text>
-        <text class="meter-note" x="922" y="128">MERGE LIKELIHOOD</text>
+        <text class="meter-score" x="940" y="104">83</text>
+        <text class="meter-note" x="942" y="128">MERGE LIKELIHOOD</text>
       </svg>
 
       <div class="ticker" aria-hidden="true">

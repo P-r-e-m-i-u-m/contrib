@@ -94,12 +94,14 @@ Six signals, weighted, and every result prints its top three:
 
 | Signal | Weight | Reads |
 | --- | --- | --- |
-| `maintainer_activity` | 30% | last push to the repo |
-| `competition` | 25% | comment count, assignees |
-| `repo_traction` | 15% | stars, log scale |
-| `issue_freshness` | 10% | last update on the issue |
+| `maintainer_activity` | 25% | last push to the repo |
+| `pr_merge_rate` | 15% | merged vs closed PRs, last 30 |
+| `ci_health` | 10% | default branch check status |
+| `competition` | 20% | comment count, assignees |
+| `repo_traction` | 10% | stars, log scale |
+| `issue_freshness` | 5% | last update on the issue |
 | `bounty` | 10% | labels like `bounty`, `reward`, `$` |
-| `unassigned` | 10% | nobody claimed it yet |
+| `unassigned` | 5% | nobody claimed it yet |
 
 ## claim
 
@@ -140,6 +142,8 @@ v0.1.0, early. The commands work, the interfaces will move.
 ## Roadmap
 
 - [x] `watch check`: re-check saved issues and update their status
+- [x] repo rules check in `claim` (issue-first, CLA, DCO, tests required)
+- [ ] median time-to-first-maintainer-comment as a signal
 - [ ] watch-list notifications: ping me when someone claims an issue after I saved it
 - [ ] web dashboard over your PR history
 - [ ] portfolio themes
