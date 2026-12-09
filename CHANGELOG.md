@@ -8,6 +8,13 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.3] - 2026-12-09
+
+### Fixed
+
+- Demo image uses an absolute URL - PyPI drops relative image paths, so it
+  never showed up there.
+
 ## [0.1.2] - 2026-12-09
 
 Docs-only release so the PyPI page matches reality.
@@ -55,7 +62,8 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.3
 [0.1.2]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.2
 [0.1.1]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.1
 [0.1.0]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.0

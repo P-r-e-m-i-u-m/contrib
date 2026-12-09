@@ -2,7 +2,7 @@
 
 **Your next PR should be one that merges.**
 
-![contrib scan and claim in the terminal](docs/demo.png)
+![contrib scan and claim in the terminal](https://raw.githubusercontent.com/P-r-e-m-i-u-m/contrib/main/docs/demo.png)
 
 contrib finds open-source issues worth your evening, checks that nobody
 claimed them first, keeps your PR queue on one screen, and turns what you
@@ -147,7 +147,7 @@ You can - then you get to check every issue for assignees, linked PRs and stale 
 No. It talks to GitHub through `gh`. A GitLab port needs its own auth story.
 
 **Is it stable?**
-v0.1.2, early. The commands work, the interfaces will move.
+v0.1.3, early. The commands work, the interfaces will move.
 
 ## Roadmap
 
