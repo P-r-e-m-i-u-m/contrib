@@ -69,6 +69,7 @@ python -m contrib --help
 | `contrib scan` | Open, unassigned issues ranked by merge likelihood |
 | `contrib claim <url>` | Is it already taken? |
 | `contrib track` | Your open PRs, CI and review state |
+| `contrib nudge <pr>` | Drafts a follow-up comment for a PR that went quiet |
 | `contrib portfolio` | Markdown or HTML from your merged PRs |
 | `contrib watch` | The issues you follow, in local SQLite |
 | `contrib watch check` | Re-check saved issues and update their status |
@@ -147,7 +148,7 @@ You can - then you get to check every issue for assignees, linked PRs and stale 
 No. It talks to GitHub through `gh`. A GitLab port needs its own auth story.
 
 **Is it stable?**
-v0.1.3, early. The commands work, the interfaces will move.
+v0.1.4, early. The commands work, the interfaces will move.
 
 ## Roadmap
 

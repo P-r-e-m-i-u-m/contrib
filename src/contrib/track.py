@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import json
+import re
+from datetime import datetime, timezone
 
 from .gh import run_gh
 
-PR_FIELDS = "number,title,url,reviewDecision,statusCheckRollup,isDraft,updatedAt"
+PR_FIELDS = "number,title,url,reviewDecision,statusCheckRollup,isDraft,updatedAt,createdAt"
+
+PR_URL = re.compile(r"github\.com/([^/\s]+/[^/\s]+)/pull/(\d+)")
+PR_SHORT = re.compile(r"([^/\s]+/[^/\s]+)#(\d+)$")
+
+STALE_AFTER_DAYS = 30
 
 FAILING = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 PENDING = {"PENDING", "IN_PROGRESS", "QUEUED", "EXPECTED", "WAITING", ""}
@@ -102,3 +109,55 @@ def merged_prs(limit: int = 200) -> list[dict]:
         "number,title,url,repository,closedAt",
     )
     return json.loads(out)
+
+
+def parse_pr_ref(ref: str) -> tuple[str, int]:
+    """Accept a PR URL or owner/repo#123."""
+    match = PR_URL.search(ref)
+    if match:
+        return match.group(1), int(match.group(2))
+    match = PR_SHORT.search(ref.strip())
+    if match:
+        return match.group(1), int(match.group(2))
+    raise ValueError(f"can't read a PR reference out of: {ref!r}")
+
+
+def age_days(created_at: str | None, now: datetime | None = None) -> int | None:
+    if not created_at:
+        return None
+    now = now or datetime.now(timezone.utc)
+    try:
+        then = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return max((now - then).days, 0)
+
+
+def pr_detail(repo: str, number: int) -> dict:
+    out = run_gh(
+        "pr",
+        "view",
+        str(number),
+        "-R",
+        repo,
+        "--json",
+        "number,title,url,createdAt,reviewDecision,statusCheckRollup,isDraft,author",
+    )
+    return json.loads(out)
+
+
+def draft_nudge(days_open: int, ci: str = "none", review: str = "pending") -> str:
+    """A follow-up comment a human would actually send. It is never posted for you."""
+    lines = [
+        f"Hi! Just checking in on this PR ({days_open} days old). "
+        "Is there anything you would like changed before it can be reviewed?"
+    ]
+    if ci == "fail":
+        lines.append(
+            "CI is failing right now - happy to fix it if you can point me "
+            "at the check that matters."
+        )
+    if (review or "").upper() == "CHANGES_REQUESTED":
+        lines.append("I see changes were requested - I am on them.")
+    lines.append("Happy to split it up or drop it if it is not a fit. Thanks!")
+    return " ".join(lines)

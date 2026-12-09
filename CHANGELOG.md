@@ -8,6 +8,14 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.4] - 2026-12-09
+
+### Added
+
+- `contrib nudge <pr>` drafts a polite follow-up for a PR that has gone
+  quiet - it never posts it.
+- `contrib track` shows PR age and flags PRs older than 30 days.
+
 ## [0.1.3] - 2026-12-09
 
 ### Fixed
@@ -62,7 +70,8 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.4
 [0.1.3]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.3
 [0.1.2]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.2
 [0.1.1]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.1

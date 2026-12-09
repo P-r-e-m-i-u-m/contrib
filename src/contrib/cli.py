@@ -12,7 +12,7 @@ from .gh import GhError, current_user
 from .portfolio import render_html, render_markdown
 from .scanner import build_query, scan
 from .state import Store
-from .track import ci_state, merged_prs, open_prs
+from .track import age_days, ci_state, draft_nudge, merged_prs, open_prs, parse_pr_ref, pr_detail
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -43,6 +43,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("track", help="your open PRs, CI and review state")
     p.add_argument("--limit", type=int, default=30)
+
+    p = sub.add_parser("nudge", help="draft a follow-up for a PR that went quiet")
+    p.add_argument("pr", help="PR URL or owner/repo#123")
 
     p = sub.add_parser("portfolio", help="build a page from your merged PRs")
     p.add_argument("--html", action="store_true")
@@ -152,9 +155,27 @@ def cmd_track(args: argparse.Namespace) -> int:
         review = pr.get("reviewDecision") or "pending"
         draft = " [draft]" if pr.get("isDraft") else ""
         ci = ci_state(pr.get("statusCheckRollup"))
-        print(f"#{pr['number']} {repo}{draft}  ci:{ci}  review:{review}")
+        days = age_days(pr.get("createdAt"))
+        age = f"{days}d" if days is not None else "?"
+        stale = "  stale" if days is not None and days >= 30 else ""
+        print(f"#{pr['number']} {repo}{draft}  ci:{ci}  review:{review}  {age}{stale}")
         print(f"    {pr['title']}")
         print(f"    {pr['url']}")
+    return 0
+
+
+def cmd_nudge(args: argparse.Namespace) -> int:
+    repo, number = parse_pr_ref(args.pr)
+    pr = pr_detail(repo, number)
+    days = age_days(pr.get("createdAt")) or 0
+    ci = ci_state(pr.get("statusCheckRollup"))
+    review = pr.get("reviewDecision") or "pending"
+    print(f"{repo}#{number} - {pr.get('title', '')}  ({days} days old, ci:{ci}, review:{review})")
+    print()
+    print(draft_nudge(days, ci, review))
+    print()
+    print("tip: if it stays quiet, post the link on the project's mailing list")
+    print("or forum, then move on.")
     return 0
 
 
@@ -184,6 +205,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_watch(args, store)
         if args.command == "track":
             return cmd_track(args)
+        if args.command == "nudge":
+            return cmd_nudge(args)
         if args.command == "portfolio":
             return cmd_portfolio(args)
         return 1
