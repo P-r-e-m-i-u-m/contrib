@@ -8,6 +8,14 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.5] - 2026-12-20
+
+### Added
+
+- `contrib daily` - picks today's two issues (claim-checked), lists the PRs
+  that are ready to merge, and keeps one rolling GitHub issue updated.
+- `.github/workflows/daily.yml` - runs it every morning at 05:00 UTC.
+
 ## [0.1.4] - 2026-12-09
 
 ### Added
@@ -70,7 +78,8 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.5
 [0.1.4]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.4
 [0.1.3]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.3
 [0.1.2]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.2

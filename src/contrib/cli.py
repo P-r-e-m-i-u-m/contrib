@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import __version__
 from .claim import assess_claim, fetch_claim_data, parse_issue_ref, repo_guidelines
+from .daily import build_daily, publish_digest
 from .gh import GhError, current_user
 from .portfolio import render_html, render_markdown
 from .scanner import build_query, scan
@@ -46,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("nudge", help="draft a follow-up for a PR that went quiet")
     p.add_argument("pr", help="PR URL or owner/repo#123")
+
+    p = sub.add_parser("daily", help="pick today's two issues and post them as one rolling issue")
+    p.add_argument("--count", type=int, default=2)
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--label", default="good first issue")
+    p.add_argument("--post", action="store_true", help="create or update the rolling issue")
 
     p = sub.add_parser("portfolio", help="build a page from your merged PRs")
     p.add_argument("--html", action="store_true")
@@ -179,6 +186,15 @@ def cmd_nudge(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_daily(args: argparse.Namespace, store: Store) -> int:
+    body = build_daily(store, count=args.count, limit=args.limit, label=args.label)
+    print(body)
+    if args.post:
+        print()
+        print(publish_digest(body))
+    return 0
+
+
 def cmd_portfolio(args: argparse.Namespace) -> int:
     prs = merged_prs()
     if not prs:
@@ -207,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_track(args)
         if args.command == "nudge":
             return cmd_nudge(args)
+        if args.command == "daily":
+            return cmd_daily(args, store)
         if args.command == "portfolio":
             return cmd_portfolio(args)
         return 1
