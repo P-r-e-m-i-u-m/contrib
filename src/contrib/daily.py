@@ -87,9 +87,9 @@ def publish_digest(body: str) -> str:
     return created.strip()
 
 
-def build_daily(
+def daily_picks(
     store: Store, count: int = 2, limit: int = 20, label: str = "good first issue"
-) -> str:
+) -> tuple[list[tuple[ScoredIssue, str]], list[dict]]:
     issues = scan(store, label=label, limit=limit)
     me = current_user()
     verdicts: dict[str, str] = {}
@@ -101,5 +101,12 @@ def build_daily(
             verdicts[issue.url] = "unknown"
     picked = pick(issues[:CHECK_TOP], verdicts, count)
     prs = merge_ready(open_prs(20))
+    return picked, prs
+
+
+def build_daily(
+    store: Store, count: int = 2, limit: int = 20, label: str = "good first issue"
+) -> str:
+    picked, prs = daily_picks(store, count=count, limit=limit, label=label)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return render_digest(picked, prs, day)

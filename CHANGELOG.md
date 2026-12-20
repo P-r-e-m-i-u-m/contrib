@@ -8,6 +8,15 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.6] - 2026-12-20
+
+### Added
+
+- `contrib autofix` - a bounded coding agent that attempts one issue, runs the
+  tests and opens a draft PR (`agent.py`, `autofix.py`).
+- `.github/workflows/autofix.yml` - daily attempt on today's top pick, using
+  GitHub Models inside Actions.
+
 ## [0.1.5] - 2026-12-20
 
 ### Added
@@ -78,7 +87,8 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.6
 [0.1.5]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.5
 [0.1.4]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.4
 [0.1.3]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.3

@@ -71,6 +71,7 @@ python -m contrib --help
 | `contrib track` | Your open PRs, CI and review state |
 | `contrib nudge <pr>` | Drafts a follow-up comment for a PR that went quiet |
 | `contrib daily` | Picks today's two issues and posts them as one rolling issue |
+| `contrib autofix` | An agent attempts a fix and opens a draft PR |
 | `contrib portfolio` | Markdown or HTML from your merged PRs |
 | `contrib watch` | The issues you follow, in local SQLite |
 | `contrib watch check` | Re-check saved issues and update their status |
@@ -121,6 +122,19 @@ Four verdicts: `safe`, `risky`, `taken`, `closed`. Comments older than 45
 days are ignored - people abandon claims all the time. The exit code is `0`
 when safe and `2` when not, so it works in scripts too.
 
+## autofix - the agent, and its leash
+
+`contrib autofix --pick` hands one issue to a small coding agent. It can only:
+
+- read and write files **inside** the cloned repo
+- run allowlisted test commands (`pytest`, `npm test`, `cargo test`, `go test`, ...)
+- stop
+
+It opens a **draft PR** and never merges. Tests run as a gate: no green tests,
+no PR. Inside GitHub Actions the model is free through GitHub Models. Pushing
+to other people's repos needs a `CONTRIB_TOKEN` secret (a PAT), because the
+default Actions token can't fork.
+
 ## How it talks to GitHub
 
 - Zero Python dependencies. Everything goes through `gh api`.
@@ -149,7 +163,7 @@ You can - then you get to check every issue for assignees, linked PRs and stale 
 No. It talks to GitHub through `gh`. A GitLab port needs its own auth story.
 
 **Is it stable?**
-v0.1.5, early. The commands work, the interfaces will move.
+v0.1.6, early. The commands work, the interfaces will move.
 
 ## Roadmap
 

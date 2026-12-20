@@ -7,8 +7,10 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .agent import AgentError
+from .autofix import autofix
 from .claim import assess_claim, fetch_claim_data, parse_issue_ref, repo_guidelines
-from .daily import build_daily, publish_digest
+from .daily import build_daily, daily_picks, publish_digest
 from .gh import GhError, current_user
 from .portfolio import render_html, render_markdown
 from .scanner import build_query, scan
@@ -53,6 +55,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--label", default="good first issue")
     p.add_argument("--post", action="store_true", help="create or update the rolling issue")
+
+    p = sub.add_parser("autofix", help="let an agent attempt a fix and open a draft PR")
+    p.add_argument("issue", nargs="?", help="issue URL or owner/repo#123")
+    p.add_argument("--pick", action="store_true", help="use today's top pick")
+    p.add_argument("--max-steps", type=int, default=12)
+    p.add_argument("--no-push", action="store_true", help="edit and test, but don't open a PR")
+    p.add_argument("--keep", action="store_true", help="keep the worktree")
 
     p = sub.add_parser("portfolio", help="build a page from your merged PRs")
     p.add_argument("--html", action="store_true")
@@ -195,6 +204,31 @@ def cmd_daily(args: argparse.Namespace, store: Store) -> int:
     return 0
 
 
+def cmd_autofix(args: argparse.Namespace, store: Store) -> int:
+    ref = args.issue
+    if args.pick or not ref:
+        picked, _ = daily_picks(store, count=1)
+        if not picked:
+            print("nothing worth fixing today. try again later or loosen the filters.")
+            return 0
+        ref = picked[0][0].url
+        print(f"picked: {ref}")
+    result = autofix(ref, max_steps=args.max_steps, push=not args.no_push, keep=args.keep)
+    for line in result.agent.transcript:
+        print(line)
+    print()
+    print(f"changed: {', '.join(result.changed) or 'nothing'}")
+    print(
+        f"tests: {result.test_command or 'none detected'} -> "
+        f"{'pass' if result.test_ok else 'fail'}"
+    )
+    if result.pr_url:
+        print(f"draft PR: {result.pr_url}")
+    elif result.changed:
+        print(f"kept the worktree for review: {result.workspace}")
+    return 0 if result.pr_url or not result.changed else 2
+
+
 def cmd_portfolio(args: argparse.Namespace) -> int:
     prs = merged_prs()
     if not prs:
@@ -225,6 +259,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_nudge(args)
         if args.command == "daily":
             return cmd_daily(args, store)
+        if args.command == "autofix":
+            return cmd_autofix(args, store)
         if args.command == "portfolio":
             return cmd_portfolio(args)
         return 1
@@ -232,6 +268,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except AgentError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     finally:
