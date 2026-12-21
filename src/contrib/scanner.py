@@ -109,11 +109,18 @@ def _graphql(repos: list[str], full: bool) -> tuple[dict, dict[str, str]]:
 
 
 def fetch_repo_meta_batch(repos: list[str]) -> dict[str, dict]:
-    try:
-        data, aliases = _graphql(repos, full=True)
-    except GhError:
-        # Token cannot read PR/CI data here - take what we can get.
-        data, aliases = _graphql(repos, full=False)
+    data: dict = {}
+    aliases: dict[str, str] = {}
+    for full in (True, False):
+        try:
+            data, aliases = _graphql(repos, full=full)
+            break
+        except GhError:
+            continue
+    else:
+        # The token cannot use GraphQL on these repos at all. The caller
+        # falls back to one REST call per repo, which works for public repos.
+        return {}
     metas: dict[str, dict] = {}
     for alias, repo in aliases.items():
         node = data.get(alias)

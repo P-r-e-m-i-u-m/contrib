@@ -97,6 +97,14 @@ def test_fetch_repo_meta_batch_falls_back_when_token_is_limited(monkeypatch):
     assert metas["a/b"]["merge_ratio"] is None
 
 
+def test_fetch_repo_meta_batch_gives_up_when_graphql_is_forbidden(monkeypatch):
+    def deny(*args):
+        raise GhError("gh: Resource not accessible by integration")
+
+    monkeypatch.setattr(scanner, "run_gh", deny)
+    assert scanner.fetch_repo_meta_batch(["a/b"]) == {}
+
+
 def test_repo_meta_many_reads_cache_without_calling_github(tmp_path, monkeypatch):
     store = Store(tmp_path / "db.sqlite")
     store.put_repo_meta("a/b", 5, "Go", "2026-01-01T00:00:00Z")
