@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
-from .gh import api, run_gh
+from .gh import GhError, api, run_gh
 from .models import ScoredIssue
 from .scoring import score_issue
 from .state import Store
