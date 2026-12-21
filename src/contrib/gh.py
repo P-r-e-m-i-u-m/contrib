@@ -8,6 +8,7 @@ keep working for free.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -59,5 +60,11 @@ def api(path: str) -> object:
 
 
 def current_user() -> str:
-    data = api("user") or {}
-    return data.get("login", "") if isinstance(data, dict) else ""
+    """Who am I? Installation tokens (GitHub Actions) cannot call /user, so fall back."""
+    try:
+        data = api("user") or {}
+        if isinstance(data, dict) and data.get("login"):
+            return data["login"]
+    except GhError:
+        pass
+    return os.environ.get("GITHUB_ACTOR", "")
