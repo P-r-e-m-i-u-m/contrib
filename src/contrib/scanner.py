@@ -79,27 +79,41 @@ def repo_meta(store: Store, repo: str) -> dict:
     return meta
 
 
-def repo_aliases(repos: list[str]) -> tuple[str, dict[str, str]]:
-    """Build one GraphQL query fetching several repos at once."""
+def repo_aliases(repos: list[str], full: bool = True) -> tuple[str, dict[str, str]]:
+    """Build one GraphQL query fetching several repos at once.
+
+    `full` adds PR and CI fields; restricted tokens (like the default GitHub
+    Actions token) may not be allowed to read those.
+    """
     aliases: dict[str, str] = {}
     parts = []
     for index, repo in enumerate(repos):
         owner, _, name = repo.partition("/")
         alias = f"r{index}"
         aliases[alias] = repo
-        parts.append(
-            f'{alias}: repository(owner: "{owner}", name: "{name}") {{ '
-            "stargazers { totalCount } primaryLanguage { name } pushedAt "
-            "defaultBranchRef { target { ... on Commit { statusCheckRollup { state } } } } "
-            "pullRequests(last: 30, states: [MERGED, CLOSED]) { nodes { merged } } }"
-        )
+        fields = "stargazers { totalCount } primaryLanguage { name } pushedAt"
+        if full:
+            fields += (
+                " defaultBranchRef { target { ... on Commit { statusCheckRollup { state } } } }"
+                " pullRequests(last: 30, states: [MERGED, CLOSED]) { nodes { merged } }"
+            )
+        parts.append(f'{alias}: repository(owner: "{owner}", name: "{name}") {{ {fields} }}')
     return "query { " + " ".join(parts) + " }", aliases
 
 
-def fetch_repo_meta_batch(repos: list[str]) -> dict[str, dict]:
-    query, aliases = repo_aliases(repos)
+def _graphql(repos: list[str], full: bool) -> tuple[dict, dict[str, str]]:
+    query, aliases = repo_aliases(repos, full=full)
     out = run_gh("api", "graphql", "-f", f"query={query}")
     data = (json.loads(out) or {}).get("data") or {}
+    return data, aliases
+
+
+def fetch_repo_meta_batch(repos: list[str]) -> dict[str, dict]:
+    try:
+        data, aliases = _graphql(repos, full=True)
+    except GhError:
+        # Token cannot read PR/CI data here - take what we can get.
+        data, aliases = _graphql(repos, full=False)
     metas: dict[str, dict] = {}
     for alias, repo in aliases.items():
         node = data.get(alias)

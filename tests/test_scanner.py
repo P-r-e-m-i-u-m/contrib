@@ -1,6 +1,7 @@
 import json
 
 from contrib import scanner
+from contrib.gh import GhError
 from contrib.scanner import build_query, normalize_item, repo_aliases
 from contrib.state import Store
 
@@ -69,6 +70,31 @@ def test_fetch_repo_meta_batch_parses_graphql(monkeypatch):
     assert metas["a/b"]["language"] == "Rust"
     assert metas["a/b"]["ci_state"] == "SUCCESS"
     assert metas["a/b"]["merge_ratio"] == 0.8
+
+
+def test_repo_aliases_slim_query_has_no_pr_fields():
+    query, _ = repo_aliases(["a/b"], full=False)
+    assert "pullRequests" not in query
+    assert "defaultBranchRef" not in query
+    assert "stargazers { totalCount }" in query
+
+
+def test_fetch_repo_meta_batch_falls_back_when_token_is_limited(monkeypatch):
+    calls = []
+
+    def fake_run(*args):
+        calls.append(args)
+        if len(calls) == 1:
+            raise GhError("gh: Resource not accessible by integration")
+        return json.dumps(
+            {"data": {"r0": {"stargazers": {"totalCount": 5}, "pushedAt": None}}}
+        )
+
+    monkeypatch.setattr(scanner, "run_gh", fake_run)
+    metas = scanner.fetch_repo_meta_batch(["a/b"])
+    assert len(calls) == 2
+    assert metas["a/b"]["stars"] == 5
+    assert metas["a/b"]["merge_ratio"] is None
 
 
 def test_repo_meta_many_reads_cache_without_calling_github(tmp_path, monkeypatch):
