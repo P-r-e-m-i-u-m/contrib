@@ -8,6 +8,22 @@ Notable changes are documented here. Format follows
 
 Nothing yet.
 
+## [0.1.7] - 2026-12-21
+
+### Fixed
+
+- `current_user` falls back to `GITHUB_ACTOR` when the token cannot call
+  `/user` (GitHub Actions installation tokens).
+- Repo metadata falls back to REST when the token may not use GraphQL, and
+  the PR/CI part of the query degrades when scopes are missing.
+- `autofix` skips with a clear message when no model key is configured
+  instead of failing the workflow. Model HTTP errors now show status + body.
+
+### Changed
+
+- Autofix takes any OpenAI-compatible endpoint through `CONTRIB_MODEL_TOKEN`
+  (GitHub Models was retired on 2026-07-30).
+
 ## [0.1.6] - 2026-12-20
 
 ### Added
@@ -87,7 +103,8 @@ First public release.
 - Batched GraphQL repo metadata (one call per 20 repos, cached 24h)
 - SQLite state in `~/.contrib/contrib.db`
 
-[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/P-r-e-m-i-u-m/contrib/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.7
 [0.1.6]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.6
 [0.1.5]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.5
 [0.1.4]: https://github.com/P-r-e-m-i-u-m/contrib/releases/tag/v0.1.4

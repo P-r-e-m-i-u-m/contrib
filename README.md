@@ -131,9 +131,11 @@ when safe and `2` when not, so it works in scripts too.
 - stop
 
 It opens a **draft PR** and never merges. Tests run as a gate: no green tests,
-no PR. Inside GitHub Actions the model is free through GitHub Models. Pushing
-to other people's repos needs a `CONTRIB_TOKEN` secret (a PAT), because the
-default Actions token can't fork.
+no PR. It needs one model key - any OpenAI-compatible endpoint works: set
+`CONTRIB_MODEL_TOKEN`, plus `CONTRIB_MODEL_URL` / `CONTRIB_MODEL` if you are not
+using the default. In Actions, add it as the `MODELS_TOKEN` secret. Pushing to
+other people's repos needs `CONTRIB_TOKEN` (a PAT), because the default Actions
+token can't fork. Without either secret the workflow skips instead of failing.
 
 ## How it talks to GitHub
 
@@ -163,7 +165,7 @@ You can - then you get to check every issue for assignees, linked PRs and stale 
 No. It talks to GitHub through `gh`. A GitLab port needs its own auth story.
 
 **Is it stable?**
-v0.1.6, early. The commands work, the interfaces will move.
+v0.1.7, early. The commands work, the interfaces will move.
 
 ## Roadmap
 

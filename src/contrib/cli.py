@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .agent import AgentError
+from .agent import AgentError, model_config
 from .autofix import autofix
 from .claim import assess_claim, fetch_claim_data, parse_issue_ref, repo_guidelines
 from .daily import build_daily, daily_picks, publish_digest
@@ -205,6 +205,11 @@ def cmd_daily(args: argparse.Namespace, store: Store) -> int:
 
 
 def cmd_autofix(args: argparse.Namespace, store: Store) -> int:
+    if not model_config()["token"]:
+        print("autofix needs a model key. Set CONTRIB_MODEL_TOKEN to a key for any")
+        print("OpenAI-compatible endpoint (CONTRIB_MODEL_URL / CONTRIB_MODEL override it).")
+        print("In GitHub Actions, add it as the MODELS_TOKEN secret.")
+        return 0
     ref = args.issue
     if args.pick or not ref:
         picked, _ = daily_picks(store, count=1)

@@ -245,12 +245,9 @@ def run_agent(
 
 def model_config() -> dict:
     return {
-        "endpoint": os.environ.get("CONTRIB_MODEL_URL", DEFAULT_ENDPOINT),
-        "model": os.environ.get("CONTRIB_MODEL", DEFAULT_MODEL),
-        "token": os.environ.get("CONTRIB_MODEL_TOKEN")
-        or os.environ.get("GITHUB_TOKEN")
-        or os.environ.get("GH_TOKEN")
-        or "",
+        "endpoint": os.environ.get("CONTRIB_MODEL_URL") or DEFAULT_ENDPOINT,
+        "model": os.environ.get("CONTRIB_MODEL") or DEFAULT_MODEL,
+        "token": os.environ.get("CONTRIB_MODEL_TOKEN") or "",
     }
 
 
@@ -258,8 +255,8 @@ def make_responder() -> callable:
     config = model_config()
     if not config["token"]:
         raise AgentError(
-            "no model token. Set CONTRIB_MODEL_TOKEN, or run inside Actions "
-            "where GITHUB_TOKEN exists."
+            "no model key. Set CONTRIB_MODEL_TOKEN to a key for any "
+            "OpenAI-compatible endpoint (CONTRIB_MODEL_URL / CONTRIB_MODEL override the default)."
         )
 
     def respond(messages: list[dict]) -> str:
@@ -269,20 +266,32 @@ def make_responder() -> callable:
 
 
 def chat(messages: list[dict], endpoint: str, model: str, token: str, timeout: int = 180) -> str:
+    import urllib.error
     import urllib.request
 
     payload = json.dumps({"model": model, "messages": messages, "temperature": 0}).encode("utf-8")
     request = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except Exception as exc:  # noqa: BLE001 - surface the HTTP error as-is
+            raw = response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:400]
+        raise AgentError(f"model call failed: HTTP {exc.code} - {detail}") from exc
+    except Exception as exc:  # noqa: BLE001 - network errors of every shape
         raise AgentError(f"model call failed: {exc}") from exc
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise AgentError(f"model returned non-JSON ({len(raw)} bytes): {raw[:200]!r}") from exc
     try:
         return data["choices"][0]["message"]["content"]
     except (KeyError, IndexError) as exc:
-        raise AgentError(f"unexpected model response: {data}") from exc
+        raise AgentError(f"unexpected model response: {str(data)[:300]}") from exc

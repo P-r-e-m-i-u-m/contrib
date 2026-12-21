@@ -28,5 +28,7 @@ jobs:
           # A PAT with repo scope can push to forks. The default token can only
           # push to this repository, so cross-repo PRs need CONTRIB_TOKEN.
           GH_TOKEN: ${{ secrets.CONTRIB_TOKEN || secrets.GITHUB_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONTRIB_MODEL_TOKEN: ${{ secrets.MODELS_TOKEN }}
+          CONTRIB_MODEL_URL: ${{ vars.MODELS_URL }}
+          CONTRIB_MODEL: ${{ vars.MODELS_MODEL }}
         run: python -m contrib autofix --pick
